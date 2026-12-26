@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบติดตามงานแผนกปฏิบัติการและบำรุงรักษา</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pea: {
+                            purple: '#5B21B6',
+                            dark: '#3B0764',
+                            light: '#F3E8FF',
+                            gold: '#D97706',
+                            amber: '#F59E0B',
+                            accent: '#7C3AED'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F5F7;
+            color: #1F2937;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Print Styles for Monthly Report */
+        @media print {
+            body {
+                background-color: #FFFFFF !important;
+                font-size: 11px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #cbd5e1 !important;
+            }
+            .page-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            header {
+                background: #3B0764 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .progress-fill {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            input[type="text"], input[type="number"], input[type="date"], textarea {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+
+        /* Dark Mode Styling */
+        body.dark-mode {
+            background-color: #0B1120;
+            color: #E2E8F0;
+        }
+        body.dark-mode .bg-white {
+            background-color: #162032 !important;
+            border-color: #2A3852 !important;
+        }
+        body.dark-mode .bg-gray-50,
+        body.dark-mode .bg-gray-50\/70,
+        body.dark-mode .bg-gray-50\/80 {
+            background-color: #0F172A !important;
+            border-color: #2A3852 !important;
+        }
+        body.dark-mode .bg-gray-100 {
+            background-color: #1E293B !important;
+            color: #E2E8F0 !important;
+        }
+        body.dark-mode .bg-gray-200 {
+            background-color: #2A3852 !important;
+        }
+        body.dark-mode .text-gray-900,
+        body.dark-mode .text-gray-800 {
+            color: #F8FAFC !important;
+        }
+        body.dark-mode .text-gray-700,
+        body.dark-mode .text-gray-600 {
+            color: #CBD5E1 !important;
+        }
+        body.dark-mode .text-gray-500,
+        body.dark-mode .text-gray-400 {
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .border-gray-100,
+        body.dark-mode .border-gray-200,
+        body.dark-mode .border-gray-300,
+        body.dark-mode .border-purple-100,
+        body.dark-mode .border-purple-200,
+        body.dark-mode .border-amber-100,
+        body.dark-mode .border-amber-200,
+        body.dark-mode .border-emerald-200,
+        body.dark-mode .border-blue-200,
+        body.dark-mode .border-indigo-200 {
+            border-color: #2A3852 !important;
+        }
+
+        /* Soft Badges & Tinted Surfaces in Dark Mode */
+        body.dark-mode .bg-purple-50,
+        body.dark-mode .bg-purple-100 {
+            background-color: rgba(124, 58, 237, 0.22) !important;
+            color: #DDD6FE !important;
+        }
+        body.dark-mode .text-pea-purple,
+        body.dark-mode .text-purple-600 {
+            color: #C4B5FD !important;
+        }
+        body.dark-mode .bg-amber-50,
+        body.dark-mode .bg-amber-100 {
+            background-color: rgba(217, 119, 6, 0.22) !important;
+            color: #FDE68A !important;
+        }
+        body.dark-mode .text-amber-700,
+        body.dark-mode .text-amber-600 {
+            color: #FCD34D !important;
+        }
+        body.dark-mode .bg-emerald-100 {
+            background-color: rgba(16, 185, 129, 0.22) !important;
+            color: #A7F3D0 !important;
+        }
+        body.dark-mode .text-emerald-700,
+        body.dark-mode .text-emerald-600 {
+            color: #6EE7B7 !important;
+        }
+        body.dark-mode .bg-blue-50,
+        body.dark-mode .bg-blue-100 {
+            background-color: rgba(59, 130, 246, 0.22) !important;
+            color: #BFDBFE !important;
+        }
+        body.dark-mode .text-blue-700,
+        body.dark-mode .text-blue-600 {
+            color: #93C5FD !important;
+        }
+        body.dark-mode .bg-indigo-50 {
+            background-color: rgba(99, 102, 241, 0.22) !important;
+            color: #C7D2FE !important;
+        }
+        body.dark-mode .text-indigo-700 {
+            color: #C7D2FE !important;
+        }
+        body.dark-mode .bg-red-50 {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+            color: #FCA5A5 !important;
+        }
+        body.dark-mode .text-red-500,
+        body.dark-mode .text-red-600 {
+            color: #FCA5A5 !important;
+        }
+
+        /* Form Inputs & Date Picker Icon in Dark Mode */
+        body.dark-mode input,
+        body.dark-mode textarea,
+        body.dark-mode select {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+            border-color: #334155 !important;
+            color-scheme: dark;
+        }
+        body.dark-mode input:focus,
+        body.dark-mode textarea:focus,
+        body.dark-mode select:focus {
+            border-color: #7C3AED !important;
+        }
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder {
+            color: #64748B !important;
+        }
+        body.dark-mode header input[type="month"] {
+            background-color: transparent !important;
+            border-color: transparent !important;
+        }
+        body.dark-mode footer {
+            background-color: #162032 !important;
+            border-color: #2A3852 !important;
+        }
+        body.dark-mode ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        body.dark-mode ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-pea-dark via-pea-purple to-purple-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Title & Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-400 text-pea-dark p-2.5 rounded-xl shadow-md flex-shrink-0">
+                        <i data-lucide="zap" class="w-7 h-7 fill-current"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">
+                            ระบบติดตามงานแผนกปฏิบัติการและบำรุงรักษา
+                        </h1>
+                        <p class="text-purple-200 text-xs sm:text-sm flex items-center gap-1.5 mt-0.5">
+                            <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-300"></i>
+                            แดชบอร์ดรายงานความคืบหน้าประจำเดือน
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Month/Year Calendar Picker & Print -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 text-sm shadow-inner">
+                        <i data-lucide="calendar" class="w-4 h-4 text-amber-300 mr-2 flex-shrink-0"></i>
+                        <label for="monthPicker" class="text-purple-100 text-xs mr-2 hidden sm:inline">รอบรายงาน:</label>
+                        <input 
+                            type="month" 
+                            id="monthPicker" 
+                            class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer text-sm [color-scheme:dark]"
+                            title="เลือกเดือนและปีที่ต้องการรายงาน"
+                        >
+                    </div>
+
+                    <button 
+                        onclick="openDriveModal()" 
+                        class="admin-only no-print flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium px-3 py-2 rounded-xl transition text-sm"
+                        title="ตั้งค่าการอัปโหลดไฟล์ไปยัง Google Drive"
+                    >
+                        <i data-lucide="hard-drive-upload" class="w-4 h-4 text-amber-300"></i>
+                        <span class="hidden sm:inline">ตั้งค่า Drive</span>
+                    </button>
+
+                    <button 
+                        id="adminToggleBtn"
+                        onclick="handleAdminButtonClick()" 
+                        class="no-print flex items-center gap-1.5 bg-rose-500/80 hover:bg-rose-500 border border-rose-300/40 text-white font-medium px-3 py-2 rounded-xl transition text-sm"
+                        title="เข้าสู่ระบบ Admin เพื่อแก้ไขข้อมูล"
+                    >
+                        <i id="adminIcon" data-lucide="lock" class="w-4 h-4"></i>
+                        <span id="adminLabel" class="hidden sm:inline">โหมดอ่านอย่างเดียว</span>
+                    </button>
+
+                    <button 
+                        id="themeToggleBtn"
+                        onclick="toggleThemeMode()" 
+                        class="no-print flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium px-3 py-2 rounded-xl transition text-sm"
+                        title="สลับโหมด Day Mode / Dark Mode"
+                    >
+                        <i id="themeIcon" data-lucide="moon" class="w-4 h-4 text-amber-300"></i>
+                        <span id="themeLabel" class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <button 
+                        onclick="window.print()" 
+                        class="no-print flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-pea-dark font-semibold px-4 py-2 rounded-xl shadow-md transition active:scale-95 text-sm"
+                    >
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>พิมพ์รายงาน</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Print Report Subtitle (Only visible on print) -->
+        <div class="print-only text-center border-b-2 border-purple-800 pb-3 mb-4">
+            <h2 class="text-lg font-bold text-gray-900">รายงานสรุปความคืบหน้างานประจำเดือน <span id="printMonthLabel"></span></h2>
+            <p class="text-xs text-gray-500">แผนกปฏิบัติการและบำรุงรักษา | พิมพ์เมื่อ: <span id="printDateNow"></span></p>
+        </div>
+
+        <!-- View Tabs: รายการงาน vs สรุปสถิติผลงานรายบุคคล -->
+        <div class="no-print flex items-center gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-gray-100 w-fit">
+            <button 
+                id="tabTasksBtn" 
+                onclick="switchMainTab('tasks')" 
+                class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition bg-pea-purple text-white shadow-sm"
+            >
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                <span>รายการงานทั้งหมด</span>
+            </button>
+            <button 
+                id="tabStatsBtn" 
+                onclick="switchMainTab('stats')" 
+                class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition text-gray-600 hover:bg-gray-100"
+            >
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <span>สรุปสถิติรายบุคคล</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: Tasks View Wrapper -->
+        <div id="tasksTabContent" class="space-y-6">
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Tasks -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">รายการงานทั้งหมด</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpiTotalTasks" class="text-3xl font-bold text-gray-900">0</span>
+                        <span class="text-xs text-gray-400">รายการ</span>
+                    </div>
+                    <p class="text-xs text-purple-600 mt-1 font-medium" id="kpiTotalUnits">รวม 0 หน่วยย่อย</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-purple-100 text-pea-purple flex items-center justify-center">
+                    <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Completed Tasks -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">ดำเนินการแล้วเสร็จ</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpiCompletedTasks" class="text-3xl font-bold text-emerald-600">0</span>
+                        <span class="text-xs text-gray-400">รายการ</span>
+                    </div>
+                    <p class="text-xs text-emerald-600 mt-1 font-medium" id="kpiCompletedUnits">เสร็จแล้ว 0 หน่วยย่อย</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Remaining Tasks -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">กำลังดำเนินการ / คงเหลือ</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpiRemainingTasks" class="text-3xl font-bold text-amber-600">0</span>
+                        <span class="text-xs text-gray-400">รายการ</span>
+                    </div>
+                    <p class="text-xs text-amber-600 mt-1 font-medium" id="kpiRemainingUnits">คงเหลือ 0 หน่วยย่อย</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Overall Progress % -->
+            <div class="bg-gradient-to-br from-pea-purple to-indigo-700 rounded-2xl p-5 shadow-md text-white flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-medium text-purple-100">ความคืบหน้าภาพรวม</p>
+                    <span class="bg-white/20 text-amber-300 text-xs font-bold px-2 py-0.5 rounded-full">AUTO</span>
+                </div>
+                <div class="flex items-end justify-between mt-2">
+                    <span id="kpiOverallPercent" class="text-4xl font-bold tracking-tight">0%</span>
+                    <i data-lucide="trending-up" class="w-6 h-6 text-amber-300 mb-1"></i>
+                </div>
+                <div class="w-full bg-white/20 rounded-full h-2.5 mt-3 overflow-hidden">
+                    <div id="kpiOverallBar" class="progress-fill bg-amber-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Progress Bars -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Category 1 Progress -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-100">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-pea-purple"></span>
+                        <h3 class="font-bold text-gray-800 text-sm sm:text-base">หมวดที่ 1: งานปฏิบัติการระบบไฟฟ้า</h3>
+                    </div>
+                    <span id="cat1PercentText" class="font-bold text-pea-purple text-lg">0%</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                    <div id="cat1Bar" class="progress-fill bg-pea-purple h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500 mt-2">
+                    <span id="cat1Stats">เสร็จแล้ว 0 / 0 รายการ</span>
+                    <span id="cat1Units">หน่วยย่อยคงเหลือ 0</span>
+                </div>
+            </div>
+
+            <!-- Category 2 Progress -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-100">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <h3 class="font-bold text-gray-800 text-sm sm:text-base">หมวดที่ 2: งานฮอทไลน์</h3>
+                    </div>
+                    <span id="cat2PercentText" class="font-bold text-amber-600 text-lg">0%</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                    <div id="cat2Bar" class="progress-fill bg-amber-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500 mt-2">
+                    <span id="cat2Stats">เสร็จแล้ว 0 / 0 รายการ</span>
+                    <span id="cat2Units">หน่วยย่อยคงเหลือ 0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toolbar: Search, Filters & Actions -->
+        <section class="no-print bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Search Input -->
+                <div class="relative flex-grow max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="ค้นหาชื่องาน, วงจร, หรือผู้รับผิดชอบ..." 
+                        class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple focus:bg-white transition"
+                    >
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button 
+                        onclick="openAddModal()" 
+                        class="admin-only flex items-center gap-1.5 bg-pea-purple hover:bg-pea-dark text-white text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition active:scale-95"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>เพิ่มรายการงานใหม่</span>
+                    </button>
+
+                    <button 
+                        onclick="exportCSV()" 
+                        class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95"
+                        title="ส่งออกข้อมูลเป็นไฟล์ CSV (เปิดใน Excel / Google Sheets)"
+                    >
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export CSV</span>
+                    </button>
+
+                    <button 
+                        onclick="exportJSON()" 
+                        class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-xl transition"
+                        title="ส่งออกข้อมูลเป็นไฟล์ JSON"
+                    >
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Export JSON</span>
+                    </button>
+
+                    <label class="admin-only flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-xl transition cursor-pointer" title="นำเข้าข้อมูลจากไฟล์ JSON">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Import JSON</span>
+                        <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+
+                    <button 
+                        onclick="openDriveModal()" 
+                        class="admin-only flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-medium px-3 py-2 rounded-xl transition"
+                        title="ตั้งค่า Google Drive Web App URL"
+                    >
+                        <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">ตั้งค่า Google Drive</span>
+                    </button>
+
+                    <button 
+                        onclick="confirmReset()" 
+                        class="admin-only flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium px-3 py-2 rounded-xl transition"
+                        title="รีเซ็ตข้อมูลเดือนนี้กลับเป็นค่าเริ่มต้น"
+                    >
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">รีเซ็ต</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+                <span class="text-xs font-medium text-gray-500 mr-1 flex items-center gap-1">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i> ตัวกรอง:
+                </span>
+                <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-pea-purple text-white shadow-sm">
+                    ทั้งหมด
+                </button>
+                <button data-filter="cat1" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                    งานปฏิบัติการระบบไฟฟ้า
+                </button>
+                <button data-filter="cat2" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                    งานฮอทไลน์
+                </button>
+                <button data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                    ยังไม่เสร็จสิ้น
+                </button>
+                <button data-filter="completed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                    เสร็จสิ้นแล้ว
+                </button>
+            </div>
+        </section>
+
+        <!-- Task List Container -->
+        <div id="taskContainer" class="space-y-6">
+            <!-- Tasks will be rendered dynamically here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl p-12 text-center border border-dashed border-gray-300">
+            <i data-lucide="inbox" class="w-12 h-12 text-gray-300 mx-auto mb-3"></i>
+            <h3 class="text-lg font-semibold text-gray-700">ไม่พบรายการงานที่ตรงกับเงื่อนไข</h3>
+            <p class="text-sm text-gray-500 mt-1">ลองเปลี่ยนคำค้นหาหรือตัวกรอง หรือกดเพิ่มรายการงานใหม่</p>
+        </div>
+        </div>
+        <!-- END TAB 1 -->
+
+        <!-- TAB 2: Individual Performance Stats & Bar Chart -->
+        <div id="statsTabContent" class="hidden space-y-6">
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gray-100">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
+                            สถิติผลงานรายบุคคล (ใครทำงานสำเร็จมากที่สุด)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-gray-500 mt-0.5">เปรียบเทียบจำนวนงานที่แล้วเสร็จและอัตราความสำเร็จของแต่ละคนในเดือนที่เลือก</p>
+                    </div>
+                    <span id="statsMonthBadge" class="inline-flex items-center gap-1.5 bg-purple-50 text-pea-purple text-xs font-bold px-3 py-1.5 rounded-full border border-purple-200 w-fit"></span>
+                </div>
+
+                <!-- Top Performer Highlight Card -->
+                <div id="topPerformerCard" class="mt-5"></div>
+
+                <!-- Bar Chart Container -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1.5">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-pea-purple"></i>
+                        กราฟแท่งเปรียบเทียบจำนวนงานที่สำเร็จ
+                    </h3>
+                    <div id="statsBarChart" class="space-y-4 bg-gray-50/70 border border-gray-100 rounded-2xl p-4 sm:p-5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+        </div>
+        <!-- END TAB 2 -->
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print bg-white border-t border-gray-200 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+            <p>© ระบบติดตามงานแผนกปฏิบัติการและบำรุงรักษา</p>
+            <p id="syncStatusText" class="flex items-center gap-1.5 text-amber-600 font-medium">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                กำลังเชื่อมต่อระบบซิงค์ข้อมูลออนไลน์...
+            </p>
+        </div>
+    </footer>
+
+    <!-- Add New Task Modal -->
+    <div id="addModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="bg-pea-purple text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-amber-300"></i>
+                    เพิ่มรายการงานใหม่
+                </h3>
+                <button onclick="closeAddModal()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="addTaskForm" onsubmit="handleAddTask(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">หมวดหมู่งาน *</label>
+                    <select id="newTaskCategory" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple">
+                        <option value="cat1">งานปฏิบัติการระบบไฟฟ้า</option>
+                        <option value="cat2">งานฮอทไลน์</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">ชื่องาน / รายละเอียด *</label>
+                    <textarea id="newTaskTitle" rows="3" required placeholder="ระบุรายละเอียดงาน..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">จำนวนงานทั้งหมด</label>
+                        <input type="number" id="newTaskTotal" min="1" value="1" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ผู้ได้รับมอบหมาย (ถ้ามี)</label>
+                        <input type="text" id="newTaskAssignee" placeholder="ระบุชื่อภายหลังได้" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">หมายเหตุเพิ่มเติม</label>
+                    <input type="text" id="newTaskNote" placeholder="หมายเหตุ (ถ้ามี)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-pea-purple hover:bg-pea-dark text-white shadow-sm">บันทึกรายการ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Google Drive Settings Modal -->
+    <div id="driveModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-gradient-to-r from-pea-dark to-blue-700 text-white px-6 py-4 flex items-center justify-between flex-shrink-0">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="hard-drive-upload" class="w-5 h-5 text-amber-300"></i>
+                    ตั้งค่าการส่งงานไปยัง Google Drive (ไฟล์ไม่เกิน 10 MB)
+                </h3>
+                <button onclick="closeDriveModal()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto text-sm">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-blue-900 space-y-1">
+                    <p class="font-semibold flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-blue-600"></i>
+                        วิธีเชื่อมต่อ Google Drive เพื่อรับไฟล์อัปโหลดอัตโนมัติ
+                    </p>
+                    <ol class="list-decimal list-inside text-xs space-y-1 text-blue-800">
+                        <li>เปิด <strong>script.google.com</strong> สร้างโปรเจกต์ใหม่ แล้ววางโค้ดด้านล่างลงใน <code>Code.gs</code></li>
+                        <li>กด <strong>Deploy → New deployment → Web app</strong></li>
+                        <li>ตั้งค่า <em>Execute as</em> เป็น <strong>Me</strong> และ <em>Who has access</em> เป็น <strong>Anyone</strong></li>
+                        <li>นำ <strong>Web app URL</strong> (ลงท้ายด้วย <code>/exec</code>) มาวางในช่องด้านล่าง</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Google Apps Script Web App URL</label>
+                    <input type="url" id="driveScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Google Drive Folder ID (ไม่บังคับ)</label>
+                    <input type="text" id="driveFolderIdInput" placeholder="เช่น 1A2B3C4D5E... (เว้นว่างจะเก็บที่โฟลเดอร์หลัก)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-gray-600">โค้ด Google Apps Script (Code.gs)</label>
+                        <button type="button" onclick="copyAppsScriptCode()" class="text-xs font-medium text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกโค้ด
+                        </button>
+                    </div>
+                    <pre id="appsScriptCodeBlock" class="bg-slate-900 text-slate-100 rounded-xl p-3 text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var folder = data.folderId ? DriveApp.getFolderById(data.folderId) : DriveApp.getRootFolder();
+    var bytes = Utilities.base64Decode(data.base64);
+    var blob = Utilities.newBlob(bytes, data.mimeType || 'application/octet-stream', data.fileName);
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      fileUrl: file.getUrl()
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                    <button type="button" onclick="clearDriveSettings()" class="text-xs font-medium text-red-600 hover:underline">ล้างการตั้งค่า</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeDriveModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ยกเลิก</button>
+                        <button type="button" onclick="saveDriveSettings()" class="px-5 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm">บันทึกการตั้งค่า</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="relative max-w-md w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <img id="lightboxImg" src="" alt="preview" class="w-full max-h-[70vh] object-contain bg-gray-100">
+            <div id="lightboxCaption" class="p-3 text-center text-sm font-semibold text-gray-800"></div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 id="confirmTitle" class="text-lg font-bold text-gray-900">ยืนยันการดำเนินการ</h3>
+            <p id="confirmMessage" class="text-sm text-gray-600"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ยกเลิก</button>
+                <button type="button" id="confirmYesBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-sm">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden">
+            <div class="bg-pea-purple text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-amber-300"></i>
+                    เข้าสู่ระบบ Admin
+                </h3>
+                <button onclick="closeAdminLoginModal()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านผู้ดูแลระบบ (Admin)</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="กรอกรหัสผ่าน..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pea-purple">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-pea-purple hover:bg-pea-dark text-white shadow-sm">ปลดล็อกแก้ไข</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-gray-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>
+        <span id="toastMsg">บันทึกข้อมูลแล้ว</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // กำหนดค่า Firebase (รองรับทั้งใน Environment นี้ และนำไปแก้ใส่ Config ของคุณเองตอน Deploy .web.app)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'om-dashboard-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                // หากนำไป Deploy บน .web.app ของตัวเอง ให้นำ firebaseConfig จาก Firebase Console มาวางแทนที่ตรงนี้
+                apiKey: "",
+                authDomain: "",
+                projectId: "",
+                storageBucket: "",
+                messagingSenderId: "",
+                appId: ""
+            };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeMonth = null;
+
+        async function initCloudSync() {
+            const statusEl = document.getElementById('syncStatusText');
+            if (!firebaseConfig || !firebaseConfig.projectId) {
+                window.__cloudReady = false;
+                if (statusEl) {
+                    statusEl.className = 'flex items-center gap-1.5 text-amber-600 font-medium';
+                    statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>โหมดออฟไลน์: ข้อมูลบันทึกเฉพาะเครื่องนี้ (กรุณาใส่ firebaseConfig เพื่อซิงค์ทุกเครื่อง)';
+                }
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                window.__cloudReady = true;
+                if (statusEl) {
+                    statusEl.className = 'flex items-center gap-1.5 text-emerald-600 font-medium';
+                    statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>ซิงค์ข้อมูลออนไลน์เรียลไทม์แล้ว (ทุกเครื่องเห็นตรงกัน)';
+                }
+
+                // เริ่มฟังข้อมูลเดือนปัจจุบันทันทีที่เชื่อมต่อสำเร็จ
+                if (window.subscribeMonthCloud) {
+                    window.subscribeMonthCloud(window.currentMonth);
+                }
+            } catch (err) {
+                window.__cloudReady = false;
+                console.error('Cloud Sync Init Error:', err);
+                if (statusEl) {
+                    statusEl.className = 'flex items-center gap-1.5 text-rose-600 font-medium';
+                    statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span>เชื่อมต่อคลาวด์ไม่สำเร็จ (ตรวจสอบ Anonymous Auth และ Firestore Rules)';
+                }
+            }
+        }
+
+        // ฟังก์ชันรับฟังการเปลี่ยนแปลงข้อมูลแบบเรียลไทม์
+        window.subscribeMonthCloud = function(ym) {
+            if (!db || !currentUser || !ym) return;
+            if (unsubscribeMonth) unsubscribeMonth();
+
+            // ใช้ Path มาตรฐาน: /artifacts/{appId}/public/data/om_reports/{ym}
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'om_reports', ym);
+
+            unsubscribeMonth = onSnapshot(docRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    if (Array.isArray(data.tasks)) {
+                        window.tasks = data.tasks;
+                        window.renderAll();
+                    }
+                } else {
+                    // หากเดือนนี้ยังไม่มีข้อมูลบนคลาวด์ ให้สร้างจากค่าเริ่มต้น
+                    const defaultCopy = JSON.parse(JSON.stringify(window.DEFAULT_TASKS || []));
+                    window.tasks = defaultCopy;
+                    setDoc(docRef, { tasks: defaultCopy, updatedAt: new Date().toISOString() })
+                        .catch(e => console.error('Initial cloud save error:', e));
+                    window.renderAll();
+                }
+            }, (error) => {
+                console.error('Snapshot listener error:', error);
+            });
+        };
+
+        // ฟังก์ชันบันทึกข้อมูลขึ้นคลาวด์
+        window.saveMonthCloud = async function(ym, tasksArray, notify = true) {
+            if (!db || !currentUser || !ym) return false;
+            try {
+                // กรองค่า undefined ออกก่อนส่งเข้า Firestore เพื่อป้องกัน error
+                const cleanTasks = JSON.parse(JSON.stringify(tasksArray));
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'om_reports', ym);
+                await setDoc(docRef, {
+                    tasks: cleanTasks,
+                    updatedAt: new Date().toISOString()
+                });
+                if (notify && window.showToast) window.showToast('บันทึกและซิงค์ข้อมูลไปยังทุกเครื่องแล้ว');
+                return true;
+            } catch (e) {
+                console.error('Cloud save error:', e);
+                if (window.showToast) window.showToast('บันทึกขึ้นคลาวด์ไม่สำเร็จ: ' + (e.message || 'ตรวจสอบสิทธิ์ Firestore'));
+                return false;
+            }
+        };
+
+        initCloudSync();
+    </script>
+
+    <script>
+        // --- Default Initial Tasks Data ---
+        const DEFAULT_TASKS = [
+            // หมวดที่ 1: งานปฏิบัติการระบบไฟฟ้า
+            { id: 1, category: 'cat1', title: 'งานจดเคาท์เตอร์รีโคลสเซอร์ประจำเดือน', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 2, category: 'cat1', title: 'งานสำรวจขอติดสเน็คการ์ด', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 3, category: 'cat1', title: 'งานสำรวจเทคอนกรีตรอบโคนเสา', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 4, category: 'cat1', title: 'งานสำรวจเปลี่ยนทดแทน 2000,3000 จำนวนอย่างละ 7 งาน', total: 14, remaining: 14, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 5, category: 'cat1', title: 'งานสำรวจไลน์เชื่อมโยง,เพิ่มประสิทธิภาพ เปลี่ยนขนาดสายให้ใหญ่ขึ้น ไลน์ อบต.ลาดบัวขาว-วงเวียน วิทยาลัยเกษตร', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 6, category: 'cat1', title: 'งานสำรวจของบตัดต้นไม้ การสร้างใบสั่งงาน แยก ตัดเอง/จ้างเหมา', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 7, category: 'cat1', title: 'งานปักเสารับสายหย่อน หนองรี, ข้างโรงเรียนบ้านซับตะเคียน, ซอยข้างโรงเรียนไทยวัฒนา', total: 3, remaining: 3, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 8, category: 'cat1', title: 'งานติดตั้งเสริมลูกถ้วยเสริมต้น DDE, ปรับสายหย่อน ไลน์ข้างโรงงานป็อบปูล่า', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 9, category: 'cat1', title: 'งานปักเสารับสายหย่อน, ปรับสายหย่อน ไลน์บ้านคลองแจ้ง', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 10, category: 'cat1', title: 'งานสำรวจติดตั้ง Dropout คลองนอก, ข้างโรงเรียนบ้านซับตะเคียน, ถนนนาดี', total: 3, remaining: 3, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 11, category: 'cat1', title: 'ติดตั้ง Recloser แทน Dropout SFA01VF-110 ไลน์บ้านบุ่งลำไย โคกสะอาด', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            // หมวดที่ 2: งานฮอทไลน์
+            { id: 12, category: 'cat2', title: 'งานแก้ไขสายหลุดเคเบิลสเปเซอร์/สเปเซอร์หัก วงจร DTA03, DTA10, SFB04, SFB06', total: 4, remaining: 4, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 13, category: 'cat2', title: 'ติดตั้งคอนเบิลอากาศ (สระอา) สเป็คใหม่ แทนของเดิม เพื่อยกสายให้สูง หลบเสาไฟถนน หน้าร้านปิงปอง', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 14, category: 'cat2', title: 'งานเปลี่ยนสวิทช์ใบมีด SFA01VS-608 บายพาสสีคิ้ว', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 15, category: 'cat2', title: 'งานเชื่อมสายรีโคลสเซอร์ SFB04VR-101 ปากทางขึ้นเขายายเที่ยง', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' },
+            { id: 16, category: 'cat2', title: 'ต้นไม้แทงทะลุสาย ก่อนสะพานลอยเมาเท่นครีก', total: 1, remaining: 1, completed: false, completedDate: '', assignee: '', photo: '', note: '' }
+        ];
+
+        const STORAGE_PREFIX = 'om_dashboard_data_';
+        const DRIVE_CONFIG_KEY = 'om_dashboard_drive_config';
+        const THEME_STORAGE_KEY = 'om_dashboard_theme';
+        const ADMIN_SESSION_KEY = 'om_dashboard_is_admin';
+        const ADMIN_PASSWORD = 'admin1234'; // เปลี่ยนรหัสผ่าน Admin ได้ที่นี่
+        const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+
+        // --- App State ---
+        let tasks = [];
+        let currentMonth = '';
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let driveConfig = { scriptUrl: '', folderId: '' };
+        let uploadingTaskIds = new Set();
+        let expandedSubtaskIds = new Set();
+        let confirmCallback = null;
+        let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+
+        // --- Admin Auth Guard Helpers ---
+        function requireAdmin() {
+            if (isAdmin) return true;
+            showToast('เฉพาะ Admin เท่านั้นที่สามารถแก้ไขข้อมูลได้');
+            return false;
+        }
+
+        function updateAdminUI() {
+            const btn = document.getElementById('adminToggleBtn');
+            const icon = document.getElementById('adminIcon');
+            const label = document.getElementById('adminLabel');
+
+            if (btn && icon && label) {
+                if (isAdmin) {
+                    btn.className = 'no-print flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 border border-emerald-300/40 text-white font-medium px-3 py-2 rounded-xl transition text-sm';
+                    icon.setAttribute('data-lucide', 'unlock');
+                    label.textContent = 'Admin (คลิกเพื่อล็อก)';
+                } else {
+                    btn.className = 'no-print flex items-center gap-1.5 bg-rose-500/80 hover:bg-rose-500 border border-rose-300/40 text-white font-medium px-3 py-2 rounded-xl transition text-sm';
+                    icon.setAttribute('data-lucide', 'lock');
+                    label.textContent = 'โหมดอ่านอย่างเดียว';
+                }
+            }
+
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function handleAdminButtonClick() {
+            if (isAdmin) {
+                isAdmin = false;
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                updateAdminUI();
+                renderAll();
+                showToast('ออกจากโหมด Admin แล้ว (โหมดอ่านอย่างเดียว)');
+            } else {
+                const modal = document.getElementById('adminLoginModal');
+                const input = document.getElementById('adminPasswordInput');
+                if (input) input.value = '';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => input && input.focus(), 50);
+            }
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitAdminLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('adminPasswordInput').value;
+            if (val === ADMIN_PASSWORD) {
+                isAdmin = true;
+                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                closeAdminLoginModal();
+                updateAdminUI();
+                renderAll();
+                showToast('เข้าสู่ระบบ Admin สำเร็จ (สามารถแก้ไขข้อมูลได้)');
+            } else {
+                showToast('รหัสผ่าน Admin ไม่ถูกต้อง');
+            }
+        }
+
+        // Expose defaults for Cloud Sync module
+        window.DEFAULT_TASKS = DEFAULT_TASKS;
+
+        // --- Day / Dark Mode Toggle ---
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            }
+            if (label) {
+                label.textContent = isDark ? 'Day Mode' : 'Dark Mode';
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function loadSavedTheme() {
+            const saved = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+            applyTheme(saved);
+        }
+
+        function toggleThemeMode() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const next = isDark ? 'light' : 'dark';
+            localStorage.setItem(THEME_STORAGE_KEY, next);
+            applyTheme(next);
+            showToast(next === 'dark' ? 'เปลี่ยนเป็นโหมด Dark Mode แล้ว' : 'เปลี่ยนเป็นโหมด Day Mode แล้ว');
+        }
+
+        // --- Utility Helpers ---
+        function getCurrentMonthStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatThaiMonthYear(ym) {
+            if (!ym) return '';
+            const [y, m] = ym.split('-').map(Number);
+            const thaiMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+            return `${thaiMonths[(m - 1) || 0]} ${y + 543}`;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 B';
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function calcTaskPercent(t) {
+            if (t.completed) return 100;
+            const total = Number(t.total) || 0;
+            const rem = Number(t.remaining) || 0;
+            if (total <= 0) return 0;
+            const done = Math.max(0, total - rem);
+            return Math.min(100, Math.round((done / total) * 100));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+        window.showToast = showToast;
+
+        // --- Storage & Cloud Sync ---
+        function loadDriveConfig() {
+            try {
+                const raw = localStorage.getItem(DRIVE_CONFIG_KEY);
+                if (raw) driveConfig = JSON.parse(raw);
+            } catch {
+                driveConfig = { scriptUrl: '', folderId: '' };
+            }
+        }
+
+        function saveMonthData(notify = false) {
+            localStorage.setItem(STORAGE_PREFIX + currentMonth, JSON.stringify(tasks));
+            if (window.__cloudReady && window.saveMonthCloud) {
+                window.saveMonthCloud(currentMonth, tasks, notify);
+            } else if (notify) {
+                showToast('บันทึกข้อมูลในเครื่องแล้ว');
+            }
+        }
+
+        function loadMonthData(ym) {
+            currentMonth = ym;
+            window.currentMonth = ym;
+            const raw = localStorage.getItem(STORAGE_PREFIX + ym);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    tasks = Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(DEFAULT_TASKS));
+                } catch {
+                    tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+                }
+            } else {
+                tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+            }
+            window.tasks = tasks;
+            if (window.__cloudReady && window.subscribeMonthCloud) {
+                window.subscribeMonthCloud(ym);
+            }
+            renderAll();
+        }
+
+        // --- Main Tab Switching ---
+        function switchMainTab(tab) {
+            const tasksContent = document.getElementById('tasksTabContent');
+            const statsContent = document.getElementById('statsTabContent');
+            const tasksBtn = document.getElementById('tabTasksBtn');
+            const statsBtn = document.getElementById('tabStatsBtn');
+
+            if (tab === 'stats') {
+                tasksContent.classList.add('hidden');
+                statsContent.classList.remove('hidden');
+                statsBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition bg-pea-purple text-white shadow-sm';
+                tasksBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition text-gray-600 hover:bg-gray-100';
+                renderStatsTab();
+            } else {
+                statsContent.classList.add('hidden');
+                tasksContent.classList.remove('hidden');
+                tasksBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition bg-pea-purple text-white shadow-sm';
+                statsBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition text-gray-600 hover:bg-gray-100';
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // --- Stats Tab Rendering ---
+        function renderStatsTab() {
+            const badge = document.getElementById('statsMonthBadge');
+            if (badge) badge.textContent = formatThaiMonthYear(currentMonth);
+
+            const statsMap = {};
+            tasks.forEach(t => {
+                const name = (t.assignee || '').trim() || 'ยังไม่ระบุผู้รับผิดชอบ';
+                if (!statsMap[name]) {
+                    statsMap[name] = { name, total: 0, completed: 0, photo: '' };
+                }
+                statsMap[name].total += 1;
+                if (t.completed || calcTaskPercent(t) === 100) statsMap[name].completed += 1;
+                if (t.photo && !statsMap[name].photo) statsMap[name].photo = t.photo;
+            });
+
+            const list = Object.values(statsMap).sort((a, b) => b.completed - a.completed || b.total - a.total);
+            const topCard = document.getElementById('topPerformerCard');
+            const barChart = document.getElementById('statsBarChart');
+
+            if (list.length === 0) {
+                topCard.innerHTML = '';
+                barChart.innerHTML = '<p class="text-sm text-gray-500 text-center py-6">ยังไม่มีข้อมูลผลงานในเดือนนี้</p>';
+                return;
+            }
+
+            const top = list[0];
+            const topPct = top.total > 0 ? Math.round((top.completed / top.total) * 100) : 0;
+            topCard.innerHTML = `
+                <div class="bg-gradient-to-r from-amber-50 to-purple-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center overflow-hidden flex-shrink-0">
+                        ${top.photo ? `<img src="${top.photo}" class="w-full h-full object-cover">` : `<i data-lucide="award" class="w-8 h-8 text-amber-500"></i>`}
+                    </div>
+                    <div class="min-w-0 flex-grow">
+                        <span class="inline-block text-[11px] font-bold bg-amber-500 text-white px-2.5 py-0.5 rounded-full mb-1">อันดับ 1 ผู้ทำงานสำเร็จมากที่สุด</span>
+                        <h4 class="text-lg font-bold text-gray-900 truncate">${escapeHtml(top.name)}</h4>
+                        <p class="text-sm text-gray-600">เสร็จสิ้น <strong class="text-emerald-600">${top.completed}</strong> / ${top.total} งาน (${topPct}%)</p>
+                    </div>
+                </div>
+            `;
+
+            const maxCompleted = Math.max(1, ...list.map(i => i.completed));
+            barChart.innerHTML = list.map((item, idx) => {
+                const widthPct = Math.round((item.completed / maxCompleted) * 100);
+                const ratePct = item.total > 0 ? Math.round((item.completed / item.total) * 100) : 0;
+                const barColor = idx === 0 ? 'bg-amber-500' : 'bg-pea-purple';
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-semibold text-gray-800 truncate pr-2">${idx + 1}. ${escapeHtml(item.name)}</span>
+                            <span class="text-xs font-bold text-gray-600 flex-shrink-0">${item.completed} / ${item.total} งาน (${ratePct}%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <div class="${barColor} h-4 rounded-full transition-all duration-500" style="width: ${widthPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // --- Render Dashboard ---
+        function renderAll() {
+            const printLabel = document.getElementById('printMonthLabel');
+            const printNow = document.getElementById('printDateNow');
+            if (printLabel) printLabel.textContent = formatThaiMonthYear(currentMonth);
+            if (printNow) printNow.textContent = new Date().toLocaleDateString('th-TH');
+
+            // KPIs
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed || calcTaskPercent(t) === 100).length;
+            const remainingTasks = totalTasks - completedTasks;
+            const totalUnits = tasks.reduce((s, t) => s + (Number(t.total) || 0), 0);
+            const remUnits = tasks.reduce((s, t) => s + (t.completed ? 0 : (Number(t.remaining) || 0)), 0);
+            const doneUnits = Math.max(0, totalUnits - remUnits);
+            const overallPct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
+
+            document.getElementById('kpiTotalTasks').textContent = totalTasks;
+            document.getElementById('kpiTotalUnits').textContent = `รวม ${totalUnits} หน่วยย่อย`;
+            document.getElementById('kpiCompletedTasks').textContent = completedTasks;
+            document.getElementById('kpiCompletedUnits').textContent = `เสร็จแล้ว ${doneUnits} หน่วยย่อย`;
+            document.getElementById('kpiRemainingTasks').textContent = remainingTasks;
+            document.getElementById('kpiRemainingUnits').textContent = `คงเหลือ ${remUnits} หน่วยย่อย`;
+            document.getElementById('kpiOverallPercent').textContent = `${overallPct}%`;
+            document.getElementById('kpiOverallBar').style.width = `${overallPct}%`;
+
+            // Category Progress
+            ['cat1', 'cat2'].forEach(cat => {
+                const list = tasks.filter(t => t.category === cat);
+                const cDone = list.filter(t => t.completed || calcTaskPercent(t) === 100).length;
+                const cTotalUnits = list.reduce((s, t) => s + (Number(t.total) || 0), 0);
+                const cRemUnits = list.reduce((s, t) => s + (t.completed ? 0 : (Number(t.remaining) || 0)), 0);
+                const cPct = cTotalUnits > 0 ? Math.round(((cTotalUnits - cRemUnits) / cTotalUnits) * 100) : 0;
+                document.getElementById(`${cat}PercentText`).textContent = `${cPct}%`;
+                document.getElementById(`${cat}Bar`).style.width = `${cPct}%`;
+                document.getElementById(`${cat}Stats`).textContent = `เสร็จแล้ว ${cDone} / ${list.length} รายการ`;
+                document.getElementById(`${cat}Units`).textContent = `หน่วยย่อยคงเหลือ ${cRemUnits}`;
+            });
+
+            // Filter & Search
+            const q = searchQuery.toLowerCase();
+            const filtered = tasks.filter(t => {
+                if (activeFilter === 'cat1' && t.category !== 'cat1') return false;
+                if (activeFilter === 'cat2' && t.category !== 'cat2') return false;
+                const isDone = t.completed || calcTaskPercent(t) === 100;
+                if (activeFilter === 'completed' && !isDone) return false;
+                if (activeFilter === 'pending' && isDone) return false;
+                if (q) {
+                    const hay = `${t.title} ${t.assignee || ''} ${t.note || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const container = document.getElementById('taskContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                container.innerHTML = filtered.map((t, idx) => {
+                    const pct = calcTaskPercent(t);
+                    const isDone = t.completed || pct === 100;
+                    const barColor = pct === 100 ? 'bg-emerald-500' : pct > 0 ? 'bg-amber-500' : 'bg-gray-300';
+                    const catBadge = t.category === 'cat1'
+                        ? '<span class="text-[11px] font-bold bg-purple-100 text-pea-purple px-2 py-0.5 rounded-full">ปฏิบัติการระบบไฟฟ้า</span>'
+                        : '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">งานฮอทไลน์</span>';
+                    const isUploading = uploadingTaskIds.has(t.id);
+                    const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
+                    const isSubtasksOpen = expandedSubtaskIds.has(t.id);
+                    const mainWorkPhotos = getWorkPhotosList(t);
+
+                    const subtasksHtml = (subtasks.length > 0 && isSubtasksOpen) ? `
+                        <div class="mt-3 pl-3 sm:pl-5 border-l-2 border-purple-200 flex flex-col gap-3 min-w-0">
+                            ${subtasks.map((st, sIdx) => {
+                                const stPct = calcTaskPercent(st);
+                                const stDone = st.completed || stPct === 100;
+                                const stBarColor = stPct === 100 ? 'bg-emerald-500' : stPct > 0 ? 'bg-amber-500' : 'bg-gray-300';
+                                const stWorkPhotos = getWorkPhotosList(st);
+                                return `
+                                    <div class="bg-gray-50/80 rounded-xl p-3 border ${stDone ? 'border-emerald-200' : 'border-gray-200'} flex flex-col gap-2.5 overflow-hidden min-w-0">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="flex items-start gap-2.5 min-w-0 flex-grow">
+                                                <input type="checkbox" ${stDone ? 'checked' : ''} ${!isAdmin ? 'disabled' : ''} onchange="toggleSubtaskComplete(${t.id}, ${st.id}, this.checked)" class="mt-1 w-4 h-4 accent-emerald-600 rounded ${isAdmin ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'} flex-shrink-0">
+                                                <div class="min-w-0 flex-grow">
+                                                    <div class="flex items-center gap-1.5 mb-0.5">
+                                                        <span class="text-[11px] font-bold text-pea-purple">#${idx + 1}.${sIdx + 1}</span>
+                                                        <span class="text-[10px] font-semibold bg-purple-50 text-pea-purple px-1.5 py-0.5 rounded">หัวข้อย่อย</span>
+                                                        ${stDone ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">แล้วเสร็จ</span>' : ''}
+                                                    </div>
+                                                    <input type="text" ${!isAdmin ? 'disabled' : ''} value="${escapeHtml(st.title || '')}" placeholder="ระบุชื่องานย่อย..." onchange="updateSubtaskField(${t.id}, ${st.id}, 'title', this.value)" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs sm:text-sm font-semibold ${stDone ? 'line-through text-gray-400' : 'text-gray-800'} disabled:opacity-75">
+                                                </div>
+                                            </div>
+                                            ${isAdmin ? `<button onclick="confirmDeleteSubtask(${t.id}, ${st.id})" class="no-print text-gray-400 hover:text-red-500 p-1 rounded transition flex-shrink-0" title="ลบหัวข้อย่อย"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                                        </div>
+                                        <div class="space-y-1">
+                                            <div class="flex justify-between text-[11px] font-semibold">
+                                                <span class="text-gray-500">ความคืบหน้า</span>
+                                                <span class="${stPct === 100 ? 'text-emerald-600' : 'text-pea-purple'}">${stPct}%</span>
+                                            </div>
+                                            <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                                <div class="progress-fill ${stBarColor} h-1.5 rounded-full transition-all duration-300" style="width: ${stPct}%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] text-gray-500 mb-0.5">จำนวนทั้งหมด</label>
+                                                <input type="number" min="0" ${!isAdmin ? 'disabled' : ''} value="${st.total}" onchange="updateSubtaskQty(${t.id}, ${st.id}, 'total', this.value)" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold disabled:opacity-75">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-gray-500 mb-0.5">จำนวนคงเหลือ</label>
+                                                <input type="number" min="0" ${!isAdmin ? 'disabled' : ''} value="${st.remaining}" onchange="updateSubtaskQty(${t.id}, ${st.id}, 'remaining', this.value)" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold disabled:opacity-75">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-gray-500 mb-0.5">วันที่แล้วเสร็จ</label>
+                                                <input type="date" ${!isAdmin ? 'disabled' : ''} value="${st.completedDate || ''}" onchange="updateSubtaskField(${t.id}, ${st.id}, 'completedDate', this.value)" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs disabled:opacity-75">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-gray-500 mb-0.5">ผู้ได้รับมอบหมาย</label>
+                                                <input type="text" ${!isAdmin ? 'disabled' : ''} value="${escapeHtml(st.assignee || '')}" placeholder="ระบุชื่อ..." onchange="updateSubtaskField(${t.id}, ${st.id}, 'assignee', this.value)" class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs disabled:opacity-75">
+                                            </div>
+                                        </div>
+                                        <!-- Subtask JPG Attachment & Preview (Max 2 Photos, Optional) -->
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200/70">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                ${stWorkPhotos.length > 0
+                                                    ? stWorkPhotos.map((src, pIdx) => `
+                                                        <div class="relative group flex items-center gap-1.5">
+                                                            <img src="${src}" onclick="openLightbox('${src}', '${escapeHtml(st.title || 'รูปภาพงานย่อย')} (รูปที่ ${pIdx + 1})')" class="w-10 h-10 rounded-lg object-cover border border-purple-200 cursor-pointer hover:opacity-90 transition" title="คลิกเพื่อดูรูปขนาดใหญ่">
+                                                            ${isAdmin ? `<button type="button" onclick="removeSubtaskWorkPhoto(${t.id}, ${st.id}, ${pIdx})" class="no-print absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-500 hover:bg-red-600 text-white text-[10px] flex items-center justify-center shadow" title="ลบรูปที่ ${pIdx + 1}">×</button>` : ''}
+                                                        </div>
+                                                    `).join('')
+                                                    : `<div class="w-10 h-10 rounded-lg bg-white border border-dashed border-gray-300 flex items-center justify-center text-gray-400"><i data-lucide="image" class="w-4 h-4"></i></div><span class="text-[11px] text-gray-400">แนบรูป .JPG ได้ 0–2 รูป (ไม่บังคับครบ)</span>`
+                                                }
+                                                ${stWorkPhotos.length > 0 ? `<span class="text-[11px] font-medium text-gray-500">(${stWorkPhotos.length}/2 รูป · ไม่บังคับครบ)</span>` : ''}
+                                            </div>
+                                            ${isAdmin && stWorkPhotos.length < 2 ? `
+                                            <div class="flex items-center gap-2 no-print">
+                                                <label class="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2 py-1 rounded-lg cursor-pointer transition">
+                                                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                                                    <span>${stWorkPhotos.length === 0 ? 'แนบรูป .JPG (สูงสุด 2)' : 'แนบรูปเพิ่ม (1/2)'}</span>
+                                                    <input type="file" accept=".jpg,.jpeg,image/jpeg" multiple class="hidden" onchange="handleSubtaskWorkPhotoUpload(event, ${t.id}, ${st.id})">
+                                                </label>
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border ${isDone ? 'border-emerald-200' : 'border-gray-100'} page-break-inside-avoid space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-3 min-w-0">
+                                    <input type="checkbox" ${isDone ? 'checked' : ''} ${!isAdmin ? 'disabled' : ''} onchange="toggleComplete(${t.id}, this.checked)" class="mt-1 w-5 h-5 accent-emerald-600 rounded ${isAdmin ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'} flex-shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                                            <span class="text-xs font-bold text-gray-400">#${idx + 1}</span>
+                                            ${catBadge}
+                                            ${isDone ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">แล้วเสร็จ</span>' : ''}
+                                            ${subtasks.length > 0 ? `
+                                                <button type="button" onclick="toggleSubtasksDropdown(${t.id})" class="no-print inline-flex items-center gap-1 text-[11px] font-bold ${isSubtasksOpen ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'} px-2.5 py-0.5 rounded-full border border-indigo-200 transition cursor-pointer" title="${isSubtasksOpen ? 'ซ่อนหัวข้อย่อย' : 'แสดงหัวข้อย่อย'}">
+                                                    <i data-lucide="${isSubtasksOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                                                    <span>${subtasks.length} หัวข้อย่อย (${isSubtasksOpen ? 'ซ่อน' : 'ดู'})</span>
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                        <h4 class="font-bold text-gray-900 text-sm sm:text-base ${isDone ? 'line-through text-gray-400' : ''}">${escapeHtml(t.title)}</h4>
+                                    </div>
+                                </div>
+                                ${isAdmin ? `
+                                <div class="flex items-center gap-1 no-print flex-shrink-0">
+                                    <button onclick="addSubtask(${t.id})" class="inline-flex items-center gap-1 text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-pea-purple border border-purple-200 px-2.5 py-1.5 rounded-lg transition" title="เพิ่มหัวข้อย่อย">
+                                        <i data-lucide="list-plus" class="w-3.5 h-3.5"></i>
+                                        <span class="hidden sm:inline">เพิ่มข้อย่อย</span>
+                                    </button>
+                                    <button onclick="confirmDeleteTask(${t.id})" class="text-gray-400 hover:text-red-500 p-1.5 rounded-lg transition" title="ลบรายการ">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                ` : ''}
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-gray-500">ความคืบหน้า</span>
+                                    <span class="${pct === 100 ? 'text-emerald-600' : 'text-pea-purple'}">${pct}%</span>
+                                </div>
+                                <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                                    <div class="progress-fill ${barColor} h-2.5 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Controls Grid -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-[11px] text-gray-500 mb-0.5">จำนวนงานทั้งหมด</label>
+                                    <input type="number" min="0" ${!isAdmin ? 'disabled' : ''} value="${t.total}" onchange="updateQty(${t.id}, 'total', this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold disabled:opacity-75">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-gray-500 mb-0.5">จำนวนงานคงเหลือ</label>
+                                    <input type="number" min="0" ${!isAdmin ? 'disabled' : ''} value="${t.remaining}" onchange="updateQty(${t.id}, 'remaining', this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold disabled:opacity-75">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-gray-500 mb-0.5">วันที่แล้วเสร็จ</label>
+                                    <input type="date" ${!isAdmin ? 'disabled' : ''} value="${t.completedDate || ''}" onchange="updateField(${t.id}, 'completedDate', this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm disabled:opacity-75">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-gray-500 mb-0.5">ผู้ได้รับมอบหมาย</label>
+                                    <input type="text" ${!isAdmin ? 'disabled' : ''} value="${escapeHtml(t.assignee || '')}" placeholder="ระบุชื่อ..." onchange="updateField(${t.id}, 'assignee', this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm disabled:opacity-75">
+                                </div>
+                            </div>
+
+                            <!-- Subtasks Section -->
+                            ${subtasksHtml}
+
+                            <!-- Photo & Note & Drive Submission -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <div class="flex items-center gap-2">
+                                        ${t.photo
+                                            ? `<img src="${t.photo}" onclick="openLightbox('${t.photo}', '${escapeHtml(t.assignee || t.title)}')" class="w-10 h-10 rounded-lg object-cover border border-gray-200 cursor-pointer" title="คลิกเพื่อดูรูปผู้รับมอบหมาย">`
+                                            : `<div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400"><i data-lucide="user" class="w-4 h-4"></i></div>`
+                                        }
+                                        ${isAdmin ? `
+                                        <label class="no-print text-xs font-medium text-pea-purple hover:underline cursor-pointer">
+                                            แนบรูปผู้รับมอบหมาย
+                                            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, ${t.id})">
+                                        </label>
+                                        ${t.photo ? `<button onclick="removePhoto(${t.id})" class="no-print text-xs text-red-500 hover:underline">ลบรูป</button>` : ''}
+                                        ` : ''}
+                                    </div>
+                                    <!-- Main Task JPG Attachment & Preview (Max 2 Photos, Optional) -->
+                                    <div class="flex flex-wrap items-center gap-2 pl-2 border-l border-gray-200">
+                                        ${mainWorkPhotos.map((src, pIdx) => `
+                                            <div class="relative flex items-center gap-1.5">
+                                                <img src="${src}" onclick="openLightbox('${src}', '${escapeHtml(t.title)} (รูปที่ ${pIdx + 1})')" class="w-10 h-10 rounded-lg object-cover border border-amber-300 cursor-pointer hover:opacity-90 transition" title="คลิกเพื่อดูรูปภาพหน้างาน">
+                                                ${isAdmin ? `<button type="button" onclick="removeTaskWorkPhoto(${t.id}, ${pIdx})" class="no-print absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-500 hover:bg-red-600 text-white text-[10px] flex items-center justify-center shadow" title="ลบรูปที่ ${pIdx + 1}">×</button>` : ''}
+                                            </div>
+                                        `).join('')}
+                                        ${mainWorkPhotos.length > 0 ? `<span class="text-[11px] font-medium text-gray-500">(${mainWorkPhotos.length}/2)</span>` : ''}
+                                        ${isAdmin && mainWorkPhotos.length < 2 ? `
+                                        <label class="no-print inline-flex items-center gap-1 text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                                            <span>${mainWorkPhotos.length === 0 ? 'แนบรูป .JPG (สูงสุด 2)' : 'แนบรูปเพิ่ม (1/2)'}</span>
+                                            <input type="file" accept=".jpg,.jpeg,image/jpeg" multiple class="hidden" onchange="handleTaskWorkPhotoUpload(event, ${t.id})">
+                                        </label>
+                                        ` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${isAdmin ? `
+                                    <label class="no-print inline-flex items-center gap-1.5 text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                        <i data-lucide="${isUploading ? 'loader-2' : 'upload-cloud'}" class="w-3.5 h-3.5 ${isUploading ? 'animate-spin' : ''}"></i>
+                                        <span>${isUploading ? 'กำลังอัปโหลด...' : 'ส่งงาน (≤10MB)'}</span>
+                                        <input type="file" class="hidden" onchange="handleTaskFileUpload(event, ${t.id})" ${isUploading ? 'disabled' : ''}>
+                                    </label>
+                                    ` : ''}
+                                    ${t.submissionUrl ? `<a href="${escapeHtml(t.submissionUrl)}" target="_blank" class="text-xs text-blue-600 font-medium hover:underline truncate max-w-[160px]">${escapeHtml(t.submissionFileName || 'ดูไฟล์ Drive')}</a>` : (t.submissionFileName ? `<span class="text-xs text-gray-500 truncate max-w-[160px]">${escapeHtml(t.submissionFileName)}</span>` : '')}
+                                    ${(isAdmin && (t.submissionFileName || t.submissionUrl)) ? `<button onclick="removeSubmissionFile(${t.id})" class="no-print text-xs text-red-500 hover:underline">ลบไฟล์</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            const statsTab = document.getElementById('statsTabContent');
+            if (statsTab && !statsTab.classList.contains('hidden')) renderStatsTab();
+        }
+        window.renderAll = renderAll;
+
+        // --- Task Interactions ---
+        function toggleComplete(id, isChecked) {
+            if (!requireAdmin()) { renderAll(); return; }
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            task.completed = isChecked;
+            if (isChecked) {
+                task.remaining = 0;
+                if (!task.completedDate) task.completedDate = getTodayStr();
+            } else {
+                if (task.remaining === 0 && task.total > 0) {
+                    task.remaining = task.total;
+                }
+            }
+            saveMonthData();
+            renderAll();
+        }
+
+        function updateQty(id, field, rawVal) {
+            if (!requireAdmin()) { renderAll(); return; }
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            let val = Math.max(0, parseInt(rawVal) || 0);
+            if (field === 'total') {
+                task.total = val;
+                if (task.remaining > val) task.remaining = val;
+            } else {
+                task.remaining = Math.min(task.total, val);
+            }
+            if (task.total > 0 && task.remaining === 0) {
+                task.completed = true;
+                if (!task.completedDate) task.completedDate = getTodayStr();
+            } else if (task.remaining > 0) {
+                task.completed = false;
+            }
+            saveMonthData();
+            renderAll();
+        }
+
+        function updateField(id, field, val) {
+            if (!requireAdmin()) { renderAll(); return; }
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            task[field] = val;
+            saveMonthData();
+        }
+
+        // --- Subtasks Management ---
+        function toggleSubtasksDropdown(taskId) {
+            if (expandedSubtaskIds.has(taskId)) {
+                expandedSubtaskIds.delete(taskId);
+            } else {
+                expandedSubtaskIds.add(taskId);
+            }
+            renderAll();
+        }
+
+        function addSubtask(taskId) {
+            if (!requireAdmin()) return;
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            if (!Array.isArray(task.subtasks)) task.subtasks = [];
+            const newSubId = task.subtasks.length > 0 ? Math.max(...task.subtasks.map(s => s.id)) + 1 : 1;
+            task.subtasks.push({
+                id: newSubId,
+                title: `หัวข้อย่อยที่ ${task.subtasks.length + 1}`,
+                total: 1,
+                remaining: 1,
+                completed: false,
+                completedDate: '',
+                assignee: task.assignee || ''
+            });
+            expandedSubtaskIds.add(taskId);
+            saveMonthData();
+            renderAll();
+            showToast('เพิ่มหัวข้อย่อยแล้ว');
+        }
+
+        function toggleSubtaskComplete(taskId, subId, isChecked) {
+            if (!requireAdmin()) { renderAll(); return; }
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const st = task.subtasks.find(s => s.id === subId);
+            if (!st) return;
+            st.completed = isChecked;
+            if (isChecked) {
+                st.remaining = 0;
+                if (!st.completedDate) st.completedDate = getTodayStr();
+            } else {
+                if (st.remaining === 0 && st.total > 0) st.remaining = st.total;
+            }
+            saveMonthData();
+            renderAll();
+        }
+
+        function updateSubtaskQty(taskId, subId, field, rawVal) {
+            if (!requireAdmin()) { renderAll(); return; }
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const st = task.subtasks.find(s => s.id === subId);
+            if (!st) return;
+            let val = Math.max(0, parseInt(rawVal) || 0);
+            if (field === 'total') {
+                st.total = val;
+                if (st.remaining > val) st.remaining = val;
+            } else {
+                st.remaining = Math.min(st.total, val);
+            }
+            if (st.total > 0 && st.remaining === 0) {
+                st.completed = true;
+                if (!st.completedDate) st.completedDate = getTodayStr();
+            } else if (st.remaining > 0) {
+                st.completed = false;
+            }
+            saveMonthData();
+            renderAll();
+        }
+
+        function updateSubtaskField(taskId, subId, field, val) {
+            if (!requireAdmin()) { renderAll(); return; }
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const st = task.subtasks.find(s => s.id === subId);
+            if (!st) return;
+            st[field] = val;
+            saveMonthData();
+        }
+
+        function confirmDeleteSubtask(taskId, subId) {
+            if (!requireAdmin()) return;
+            openConfirmModal(
+                'ยืนยันการลบหัวข้อย่อย',
+                'คุณต้องการลบหัวข้อย่อยนี้ใช่หรือไม่?',
+                () => {
+                    const task = tasks.find(t => t.id === taskId);
+                    if (!task || !Array.isArray(task.subtasks)) return;
+                    task.subtasks = task.subtasks.filter(s => s.id !== subId);
+                    saveMonthData();
+                    renderAll();
+                    showToast('ลบหัวข้อย่อยเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        // Image Compression & Upload (Base64)
+        function handlePhotoUpload(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 320;
+                    let w = img.width, h = img.height;
+                    if (w > h) {
+                        if (w > MAX_SIZE) { h = Math.round(h * MAX_SIZE / w); w = MAX_SIZE; }
+                    } else {
+                        if (h > MAX_SIZE) { w = Math.round(w * MAX_SIZE / h); h = MAX_SIZE; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+
+                    const task = tasks.find(t => t.id === id);
+                    if (task) {
+                        task.photo = compressedBase64;
+                        saveMonthData();
+                        renderAll();
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- JPG-Only Work Photo Upload & Compression (Main Task & Subtask, Max 2 Photos) ---
+        const MAX_WORK_PHOTOS = 2;
+
+        function getWorkPhotosList(item) {
+            if (!item) return [];
+            if (Array.isArray(item.workPhotos)) return item.workPhotos.slice(0, MAX_WORK_PHOTOS);
+            if (item.workPhoto) return [item.workPhoto];
+            return [];
+        }
+
+        function isJpgFile(file) {
+            if (!file) return false;
+            const nameOk = /\.(jpg|jpeg)$/i.test(file.name || '');
+            const typeOk = file.type === 'image/jpeg';
+            return nameOk || typeOk;
+        }
+
+        function compressJpgToBase64(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 900;
+                    let w = img.width, h = img.height;
+                    if (w > h) {
+                        if (w > MAX_SIZE) { h = Math.round(h * MAX_SIZE / w); w = MAX_SIZE; }
+                    } else {
+                        if (h > MAX_SIZE) { w = Math.round(w * MAX_SIZE / h); h = MAX_SIZE; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.75));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleTaskWorkPhotoUpload(event, id) {
+            if (!requireAdmin()) { event.target.value = ''; return; }
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const current = getWorkPhotosList(task);
+            const remainSlots = MAX_WORK_PHOTOS - current.length;
+            if (remainSlots <= 0) {
+                showToast('แนบรูปได้สูงสุด 2 รูปต่อรายการ');
+                event.target.value = '';
+                return;
+            }
+
+            const validFiles = files.filter(isJpgFile);
+            if (validFiles.length === 0) {
+                showToast('อนุญาตเฉพาะไฟล์รูปภาพ .JPG / .JPEG เท่านั้น');
+                event.target.value = '';
+                return;
+            }
+
+            const toUpload = validFiles.slice(0, remainSlots);
+            if (validFiles.length > remainSlots) {
+                showToast(`แนบได้สูงสุด ${MAX_WORK_PHOTOS} รูป (จะอัปโหลดเฉพาะ ${remainSlots} รูปแรก)`);
+            }
+
+            let doneCount = 0;
+            toUpload.forEach((file) => {
+                compressJpgToBase64(file, (base64) => {
+                    current.push(base64);
+                    doneCount += 1;
+                    if (doneCount === toUpload.length) {
+                        task.workPhotos = current.slice(0, MAX_WORK_PHOTOS);
+                        delete task.workPhoto;
+                        saveMonthData();
+                        renderAll();
+                        showToast(`แนบรูปภาพ .JPG เรียบร้อยแล้ว (${task.workPhotos.length}/${MAX_WORK_PHOTOS})`);
+                        event.target.value = '';
+                    }
+                });
+            });
+        }
+
+        function removeTaskWorkPhoto(id, photoIndex) {
+            if (!requireAdmin()) return;
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            const list = getWorkPhotosList(task);
+            list.splice(photoIndex, 1);
+            task.workPhotos = list;
+            delete task.workPhoto;
+            saveMonthData();
+            renderAll();
+            showToast('ลบรูปภาพเรียบร้อยแล้ว');
+        }
+
+        function handleSubtaskWorkPhotoUpload(event, taskId, subId) {
+            if (!requireAdmin()) { event.target.value = ''; return; }
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const st = task.subtasks.find(s => s.id === subId);
+            if (!st) return;
+
+            const current = getWorkPhotosList(st);
+            const remainSlots = MAX_WORK_PHOTOS - current.length;
+            if (remainSlots <= 0) {
+                showToast('แนบรูปได้สูงสุด 2 รูปต่อรายการ');
+                event.target.value = '';
+                return;
+            }
+
+            const validFiles = files.filter(isJpgFile);
+            if (validFiles.length === 0) {
+                showToast('อนุญาตเฉพาะไฟล์รูปภาพ .JPG / .JPEG เท่านั้น');
+                event.target.value = '';
+                return;
+            }
+
+            const toUpload = validFiles.slice(0, remainSlots);
+            if (validFiles.length > remainSlots) {
+                showToast(`แนบได้สูงสุด ${MAX_WORK_PHOTOS} รูป (จะอัปโหลดเฉพาะ ${remainSlots} รูปแรก)`);
+            }
+
+            let doneCount = 0;
+            toUpload.forEach((file) => {
+                compressJpgToBase64(file, (base64) => {
+                    current.push(base64);
+                    doneCount += 1;
+                    if (doneCount === toUpload.length) {
+                        st.workPhotos = current.slice(0, MAX_WORK_PHOTOS);
+                        delete st.workPhoto;
+                        saveMonthData();
+                        renderAll();
+                        showToast(`แนบรูปภาพ .JPG ในหัวข้อย่อยเรียบร้อยแล้ว (${st.workPhotos.length}/${MAX_WORK_PHOTOS})`);
+                        event.target.value = '';
+                    }
+                });
+            });
+        }
+
+        function removeSubtaskWorkPhoto(taskId, subId, photoIndex) {
+            if (!requireAdmin()) return;
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const st = task.subtasks.find(s => s.id === subId);
+            if (!st) return;
+            const list = getWorkPhotosList(st);
+            list.splice(photoIndex, 1);
+            st.workPhotos = list;
+            delete st.workPhoto;
+            saveMonthData();
+            renderAll();
+            showToast('ลบรูปภาพในหัวข้อย่อยเรียบร้อยแล้ว');
+        }
+
+        // --- Task Submission File Upload (Google Drive <= 10 MB) ---
+        function handleTaskFileUpload(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > MAX_UPLOAD_BYTES) {
+                showToast(`ไฟล์มีขนาด ${formatFileSize(file.size)} เกินขีดจำกัด 10 MB`);
+                event.target.value = '';
+                return;
+            }
+
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            task.submissionFileName = file.name;
+            task.submissionFileSize = file.size;
+
+            if (!driveConfig.scriptUrl) {
+                saveMonthData(false);
+                renderAll();
+                showToast('บันทึกชื่อไฟล์แล้ว กรุณาตั้งค่า Google Drive URL เพื่ออัปโหลดจริง');
+                openDriveModal();
+                event.target.value = '';
+                return;
+            }
+
+            uploadingTaskIds.add(id);
+            renderAll();
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    if (!driveConfig.scriptUrl.startsWith('https://script.google.com/')) {
+                        throw new Error('INVALID_URL');
+                    }
+
+                    const base64 = e.target.result.split(',')[1];
+                    const res = await fetch(driveConfig.scriptUrl, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            folderId: driveConfig.folderId || '',
+                            fileName: `[${currentMonth}]_Task${id}_${file.name}`,
+                            mimeType: file.type || 'application/octet-stream',
+                            base64: base64
+                        })
+                    });
+
+                    const text = await res.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch {
+                        throw new Error('INVALID_RESPONSE');
+                    }
+
+                    if (data.status === 'success' && data.fileUrl) {
+                        task.submissionUrl = data.fileUrl;
+                        task.submissionFileName = file.name;
+                        saveMonthData(false);
+                        showToast('อัปโหลดไฟล์ไปยัง Google Drive สำเร็จ!');
+                    } else {
+                        showToast('อัปโหลดไม่สำเร็จ: ' + (data.message || 'กรุณาตรวจสอบ Apps Script'));
+                    }
+                } catch (err) {
+                    console.error('Upload error:', err);
+                    if (err.message === 'INVALID_URL') {
+                        showToast('URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/');
+                    } else if (err.message === 'INVALID_RESPONSE') {
+                        showToast('Apps Script ไม่ส่งกลับเป็น JSON กรุณาตั้งค่า Who has access เป็น Anyone');
+                    } else {
+                        showToast('เชื่อมต่อ Google Drive ไม่ได้ (CORS/สิทธิ์เข้าถึง) — โปรดตรวจสอบ Deploy เป็น Anyone หรือวางลิงก์ Drive แทน');
+                    }
+                } finally {
+                    uploadingTaskIds.delete(id);
+                    renderAll();
+                    event.target.value = '';
+                }
+            };
+            reader.onerror = function() {
+                uploadingTaskIds.delete(id);
+                renderAll();
+                showToast('เกิดข้อผิดพลาดในการอ่านไฟล์');
+                event.target.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSubmissionFile(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            task.submissionFileName = '';
+            task.submissionFileSize = 0;
+            task.submissionUrl = '';
+            saveMonthData();
+            renderAll();
+        }
+
+        // --- Google Drive Settings Modal ---
+        function openDriveModal() {
+            document.getElementById('driveScriptUrlInput').value = driveConfig.scriptUrl || '';
+            document.getElementById('driveFolderIdInput').value = driveConfig.folderId || '';
+            const modal = document.getElementById('driveModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeDriveModal() {
+            const modal = document.getElementById('driveModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function saveDriveSettings() {
+            driveConfig.scriptUrl = document.getElementById('driveScriptUrlInput').value.trim();
+            driveConfig.folderId = document.getElementById('driveFolderIdInput').value.trim();
+            localStorage.setItem(DRIVE_CONFIG_KEY, JSON.stringify(driveConfig));
+            closeDriveModal();
+            renderAll();
+            showToast('บันทึกการตั้งค่า Google Drive แล้ว');
+        }
+        function clearDriveSettings() {
+            driveConfig = { scriptUrl: '', folderId: '' };
+            localStorage.removeItem(DRIVE_CONFIG_KEY);
+            document.getElementById('driveScriptUrlInput').value = '';
+            document.getElementById('driveFolderIdInput').value = '';
+            renderAll();
+            showToast('ล้างการตั้งค่า Google Drive แล้ว');
+        }
+        function copyAppsScriptCode() {
+            const code = document.getElementById('appsScriptCodeBlock').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('คัดลอกโค้ด Code.gs เรียบร้อยแล้ว');
+        }
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openLightbox(src, caption) {
+            const modal = document.getElementById('lightboxModal');
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption || 'รูปถ่ายผู้ได้รับมอบหมาย';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('confirmYesBtn').onclick = () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        function confirmDeleteTask(id) {
+            openConfirmModal(
+                'ยืนยันการลบรายการงาน',
+                'คุณต้องการลบรายการงานนี้ออกจากรอบเดือนปัจจุบันใช่หรือไม่?',
+                () => {
+                    tasks = tasks.filter(t => t.id !== id);
+                    saveMonthData();
+                    renderAll();
+                    showToast('ลบรายการงานเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        function confirmReset() {
+            openConfirmModal(
+                'รีเซ็ตข้อมูลเดือนนี้',
+                'ข้อมูลทั้งหมดของเดือนที่เลือกจะถูกรีเซ็ตกลับเป็นค่าเริ่มต้น ยืนยันหรือไม่?',
+                () => {
+                    tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+                    saveMonthData();
+                    renderAll();
+                    showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว');
+                }
+            );
+        }
+
+        // --- Add Task Modal ---
+        function openAddModal() {
+            const modal = document.getElementById('addModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('newTaskTitle').focus();
+        }
+        function closeAddModal() {
+            const modal = document.getElementById('addModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('addTaskForm').reset();
+        }
+        function handleAddTask(e) {
+            e.preventDefault();
+            const cat = document.getElementById('newTaskCategory').value;
+            const title = document.getElementById('newTaskTitle').value.trim();
+            const total = Math.max(1, parseInt(document.getElementById('newTaskTotal').value) || 1);
+            const assignee = document.getElementById('newTaskAssignee').value.trim();
+            const note = document.getElementById('newTaskNote').value.trim();
+            if (!title) return;
+
+            const newId = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+            tasks.push({
+                id: newId,
+                category: cat,
+                title: title,
+                total: total,
+                remaining: total,
+                completed: false,
+                completedDate: '',
+                assignee: assignee,
+                photo: '',
+                note: note
+            });
+
+            saveMonthData();
+            closeAddModal();
+            renderAll();
+            showToast('เพิ่มรายการงานใหม่เรียบร้อยแล้ว');
+        }
+
+        // --- Export / Import JSON & CSV ---
+        function csvEscape(val) {
+            const str = String(val ?? '');
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        function exportCSV() {
+            const headers = [
+                'เดือน/ปี',
+                'หมวดหมู่',
+                'ลำดับ',
+                'ชื่องาน',
+                'สถานะ',
+                'จำนวนงานทั้งหมด',
+                'จำนวนงานคงเหลือ',
+                'เปอร์เซ็นต์ความคืบหน้า',
+                'วันที่แล้วเสร็จ',
+                'ผู้ได้รับมอบหมาย',
+                'หมายเหตุ',
+                'ชื่อไฟล์ส่งงาน',
+                'ลิงก์ Google Drive'
+            ];
+
+            const rows = tasks.map((t, idx) => {
+                const pct = calcTaskPercent(t);
+                const isDone = t.completed || pct === 100;
+                const catName = t.category === 'cat1' ? 'งานปฏิบัติการระบบไฟฟ้า' : 'งานฮอทไลน์';
+                return [
+                    formatThaiMonthYear(currentMonth),
+                    catName,
+                    idx + 1,
+                    t.title,
+                    isDone ? 'แล้วเสร็จ' : 'กำลังดำเนินการ',
+                    t.total,
+                    t.remaining,
+                    `${pct}%`,
+                    t.completedDate || '',
+                    t.assignee || '',
+                    t.note || '',
+                    t.submissionFileName || '',
+                    t.submissionUrl || ''
+                ].map(csvEscape).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `OM_Report_${currentMonth}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+        }
+
+        function exportJSON() {
+            const payload = {
+                app: 'ระบบติดตามงานแผนกปฏิบัติการและบำรุงรักษา',
+                month: currentMonth,
+                exportedAt: new Date().toISOString(),
+                tasks: tasks
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `OM_Report_${currentMonth}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ JSON เรียบร้อย');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const importedTasks = Array.isArray(data) ? data : data.tasks;
+                    if (Array.isArray(importedTasks)) {
+                        tasks = importedTasks;
+                        saveMonthData();
+                        renderAll();
+                        showToast('นำเข้าข้อมูลสำเร็จ');
+                    } else {
+                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง');
+                    }
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // --- Init Event Listeners ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedTheme();
+            loadDriveConfig();
+            updateAdminUI();
+            const monthPicker = document.getElementById('monthPicker');
+            const initialMonth = getCurrentMonthStr();
+            monthPicker.value = initialMonth;
+
+            monthPicker.addEventListener('change', (e) => {
+                if (e.target.value) loadMonthData(e.target.value);
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                renderAll();
+            });
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gray-100 text-gray-600 hover:bg-gray-200';
+                    });
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-pea-purple text-white shadow-sm';
+                    renderAll();
+                });
+            });
+
+            loadMonthData(initialMonth);
+        });
+    </script>
+</body>
+</html>
